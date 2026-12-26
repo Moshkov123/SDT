@@ -18,7 +18,10 @@ class CompanyFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => fake('ru_RU')->company(),
+            'address' => fake('ru_RU')->address(),
+            'email' => fake()->unique()->safeEmail(),
+            'phone' => fake('ru_RU')->phoneNumber(),
         ];
     }
 }
