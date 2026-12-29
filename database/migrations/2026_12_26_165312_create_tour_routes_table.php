@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('city');
             $table->string('duration');
             $table->text('description');
+            $table->integer('cost');
             $table->foreignId('companies_id')->constrained('companies');
             $table->timestamps();
         });
