@@ -2,32 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\CompanyHasRoutesException;
+use App\Exceptions\NotFoundException;
+use App\Http\Resources\CompanyResource;
 use App\Models\Company;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CompanyController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-     public function index(): JsonResponse
+    public function index(): AnonymousResourceCollection
     {
         $companies = Company::orderBy('id')->paginate(15);
-        return response()->json($companies);
+
+        return CompanyResource::collection($companies);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -39,31 +30,19 @@ class CompanyController extends Controller
 
         $company = Company::create($validated);
 
-        return response()->json($company, 201);
+        return (new CompanyResource($company))
+            ->response()
+            ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-  // GET /api/companies/{company}
-    public function show(Company $company): JsonResponse
+    public function show(Company $company): CompanyResource
     {
         $company->load('tourRoutes');
-        return response()->json($company);
+
+        return new CompanyResource($company);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-     public function update(Request $request, Company $company): JsonResponse
+    public function update(Request $request, Company $company): CompanyResource
     {
         $validated = $request->validate([
             'name'    => ['sometimes', 'required', 'string', 'max:255'],
@@ -74,19 +53,13 @@ class CompanyController extends Controller
 
         $company->update($validated);
 
-        return response()->json($company->fresh());
+        return new CompanyResource($company->fresh());
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    // DELETE /api/companies/{company}
     public function destroy(Company $company): JsonResponse
     {
         if ($company->tourRoutes()->exists()) {
-            return response()->json([
-                'message' => 'Нельзя удалить компанию, у которой есть маршруты.',
-            ], 409);
+            throw new CompanyHasRoutesException();
         }
 
         $company->delete();
