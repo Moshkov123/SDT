@@ -65,7 +65,7 @@ class TourRouteFactory extends Factory
             'city'          => $city,
             'duration'      => $this->faker->numberBetween(3, 21) . ' дней',
             'description'   => $description,
-                 'cost'   => $this->faker->fake()->numberBetween(10, 1000),
+                 'cost'   => $this->faker->numberBetween(100, 10000),
             'companies_id'  => Company::inRandomOrder()->value('id')
                                 ?? Company::factory()->create()->id,
         ];

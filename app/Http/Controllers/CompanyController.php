@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\CompanyHasRoutesException;
 use App\Exceptions\NotFoundException;
+use App\Http\Resources\BaseResource;
 use App\Http\Resources\CompanyResource;
 use App\Models\Company;
 use Illuminate\Http\JsonResponse;
@@ -64,6 +65,6 @@ class CompanyController extends Controller
 
         $company->delete();
 
-        return response()->json(null, 204);
+         return BaseResource::message('Компания удалена.');
     }
 }

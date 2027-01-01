@@ -11,13 +11,11 @@ class Company extends Model
     /** @use HasFactory<\Database\Factories\CompanyFactory> */
     use HasFactory;
 
-       use HasFactory;
-
     protected $fillable = ['name', 'address', 'email', 'phone'];
 
     protected $hidden = ['created_at', 'updated_at'];
 
-    public function tourRoutes()
+    public function tourRoutes(): HasMany
     {
         return $this->hasMany(TourRoute::class, 'companies_id');
     }
