@@ -13,7 +13,13 @@
     ],
     "tags": [
         {
+            "name": "Auths"
+        },
+        {
             "name": "Companies"
+        },
+        {
+            "name": "Users"
         }
     ],
     "paths": {
@@ -940,7 +946,7 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "No Content"
+                        "description": "The resource was deleted."
                     },
                     "404": {
                         "description": "No resource matches the given identifier.",
@@ -984,6 +990,1421 @@
                     "api"
                 ],
                 "x-route-name": "companies.destroy"
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Auths"
+                ],
+                "summary": "POST /api/login",
+                "operationId": "postApiLogin",
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "examples": [
+                                                true
+                                            ]
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "user": {
+                                                    "type": "string",
+                                                    "examples": [
+                                                        "user"
+                                                    ]
+                                                },
+                                                "token": {
+                                                    "type": "string",
+                                                    "examples": [
+                                                        "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.example-signature"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "success": true,
+                                    "data": {
+                                        "user": "user",
+                                        "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.example-signature"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "examples": [
+                                                false
+                                            ]
+                                        },
+                                        "error": {
+                                            "type": "object",
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "examples": [
+                                                        "401"
+                                                    ]
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "examples": [
+                                                        "Неверный email или пароль."
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "success": false,
+                                    "error": {
+                                        "code": "401",
+                                        "message": "Неверный email или пароль."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [],
+                "x-headers": [
+                    {
+                        "name": "Accept",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Content-Type",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    }
+                ],
+                "x-controller": "App\\Http\\Controllers\\AuthController@login",
+                "x-middleware": [
+                    "api"
+                ]
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "Auths"
+                ],
+                "summary": "POST /api/logout",
+                "operationId": "postApiLogout",
+                "responses": {
+                    "201": {
+                        "description": "Created"
+                    },
+                    "401": {
+                        "description": "The request is missing a valid access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "Unauthenticated."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Unauthenticated."
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-headers": [
+                    {
+                        "name": "Accept",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Content-Type",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Authorization",
+                        "value": "Bearer {YOUR_API_TOKEN}",
+                        "required": true,
+                        "description": "Bearer token issued by the authentication endpoints."
+                    }
+                ],
+                "x-controller": "App\\Http\\Controllers\\AuthController@logout",
+                "x-middleware": [
+                    "api",
+                    "auth:sanctum"
+                ]
+            }
+        },
+        "/api/me": {
+            "get": {
+                "tags": [
+                    "Auths"
+                ],
+                "summary": "GET /api/me",
+                "operationId": "getApiMe",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "surname": "surname",
+                                        "name": "John Doe",
+                                        "patronymic": "patronymic",
+                                        "email": "john@example.com",
+                                        "role": "admin",
+                                        "created_at": "2026-01-15T09:30:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The request is missing a valid access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "Unauthenticated."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Unauthenticated."
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-headers": [
+                    {
+                        "name": "Accept",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Authorization",
+                        "value": "Bearer {YOUR_API_TOKEN}",
+                        "required": true,
+                        "description": "Bearer token issued by the authentication endpoints."
+                    }
+                ],
+                "x-controller": "App\\Http\\Controllers\\AuthController@me",
+                "x-middleware": [
+                    "api",
+                    "auth:sanctum"
+                ]
+            }
+        },
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "Auths"
+                ],
+                "summary": "POST /api/register",
+                "operationId": "postApiRegister",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "surname": {
+                                        "type": "string",
+                                        "description": "Must be at most 255 characters.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "surname"
+                                        ]
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "description": "Must be at most 255 characters.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "John Doe"
+                                        ]
+                                    },
+                                    "patronymic": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "May be `null`. Must be at most 255 characters.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "patronymic"
+                                        ]
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "description": "Must be a valid email address. Must be at most 255 characters. Must be unique in `users`.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "john@example.com"
+                                        ]
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "description": "Must be at least 8 characters. Must be confirmed with `password_confirmation`.",
+                                        "minLength": 8,
+                                        "examples": [
+                                            "secret1234"
+                                        ]
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "description": "Must match `password`.",
+                                        "examples": [
+                                            "secret1234"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "surname",
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            },
+                            "example": {
+                                "surname": "surname",
+                                "name": "John Doe",
+                                "patronymic": "patronymic",
+                                "email": "john@example.com",
+                                "password": "secret1234",
+                                "password_confirmation": "secret1234"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "examples": [
+                                                true
+                                            ]
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "user": {
+                                                    "type": "string",
+                                                    "examples": [
+                                                        "user"
+                                                    ]
+                                                },
+                                                "token": {
+                                                    "type": "string",
+                                                    "examples": [
+                                                        "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.example-signature"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "success": true,
+                                    "data": {
+                                        "user": "user",
+                                        "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.example-signature"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The authenticated user may not perform this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "This action is unauthorized."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "This action is unauthorized."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The payload failed validation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "The surname field is required. (and 1 more error)"
+                                            ]
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "properties": {
+                                                "surname": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "examples": [
+                                                            "The surname field is required."
+                                                        ]
+                                                    }
+                                                },
+                                                "name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "examples": [
+                                                            "The name field is required."
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "The surname field is required. (and 1 more error)",
+                                    "errors": {
+                                        "surname": [
+                                            "The surname field is required."
+                                        ],
+                                        "name": [
+                                            "The name field is required."
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [],
+                "x-headers": [
+                    {
+                        "name": "Accept",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Content-Type",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    }
+                ],
+                "x-controller": "App\\Http\\Controllers\\AuthController@register",
+                "x-middleware": [
+                    "api"
+                ]
+            }
+        },
+        "/api/users": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "List users",
+                "operationId": "getApiUsers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "The page to return.",
+                        "schema": {
+                            "type": "integer",
+                            "examples": [
+                                1
+                            ]
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "description": "Number of items per page.",
+                        "schema": {
+                            "type": "integer",
+                            "examples": [
+                                15
+                            ]
+                        },
+                        "example": 15
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UserResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": "string",
+                                                    "format": "uri",
+                                                    "examples": [
+                                                        "https://example.com/api/resource?page=1"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": "string",
+                                                    "format": "uri",
+                                                    "examples": [
+                                                        "https://example.com/api/resource?page=4"
+                                                    ]
+                                                },
+                                                "prev": [],
+                                                "next": {
+                                                    "type": "string",
+                                                    "format": "uri",
+                                                    "examples": [
+                                                        "https://example.com/api/resource?page=2"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "examples": [
+                                                        1
+                                                    ]
+                                                },
+                                                "from": {
+                                                    "type": "integer",
+                                                    "examples": [
+                                                        1
+                                                    ]
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "examples": [
+                                                        4
+                                                    ]
+                                                },
+                                                "path": {
+                                                    "type": "string",
+                                                    "format": "uri",
+                                                    "examples": [
+                                                        "https://example.com/api/resource"
+                                                    ]
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "examples": [
+                                                        15
+                                                    ]
+                                                },
+                                                "to": {
+                                                    "type": "integer",
+                                                    "examples": [
+                                                        15
+                                                    ]
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "examples": [
+                                                        60
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "surname": "surname",
+                                            "name": "John Doe",
+                                            "patronymic": "patronymic",
+                                            "email": "john@example.com",
+                                            "role": "admin",
+                                            "created_at": "2026-01-15T09:30:00.000000Z"
+                                        },
+                                        {
+                                            "id": 1,
+                                            "surname": "surname",
+                                            "name": "John Doe",
+                                            "patronymic": "patronymic",
+                                            "email": "john@example.com",
+                                            "role": "admin",
+                                            "created_at": "2026-01-15T09:30:00.000000Z"
+                                        }
+                                    ],
+                                    "links": {
+                                        "first": "https://example.com/api/resource?page=1",
+                                        "last": "https://example.com/api/resource?page=4",
+                                        "prev": null,
+                                        "next": "https://example.com/api/resource?page=2"
+                                    },
+                                    "meta": {
+                                        "current_page": 1,
+                                        "from": 1,
+                                        "last_page": 4,
+                                        "path": "https://example.com/api/resource",
+                                        "per_page": 15,
+                                        "to": 15,
+                                        "total": 60
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The request is missing a valid access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "Unauthenticated."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Unauthenticated."
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-headers": [
+                    {
+                        "name": "Accept",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Authorization",
+                        "value": "Bearer {YOUR_API_TOKEN}",
+                        "required": true,
+                        "description": "Bearer token issued by the authentication endpoints."
+                    }
+                ],
+                "x-controller": "App\\Http\\Controllers\\UserController@index",
+                "x-middleware": [
+                    "api",
+                    "auth:sanctum"
+                ],
+                "x-route-name": "users.index",
+                "x-paginated": "paginate"
+            }
+        },
+        "/api/users/{user}": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Get user",
+                "operationId": "getApiUsersUser",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The id of the user to operate on.",
+                        "schema": {
+                            "type": "integer",
+                            "examples": [
+                                1
+                            ]
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "surname": "surname",
+                                        "name": "John Doe",
+                                        "patronymic": "patronymic",
+                                        "email": "john@example.com",
+                                        "role": "admin",
+                                        "created_at": "2026-01-15T09:30:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The request is missing a valid access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "Unauthenticated."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Unauthenticated."
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No resource matches the given identifier.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "No query results for model."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "No query results for model."
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-headers": [
+                    {
+                        "name": "Accept",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Authorization",
+                        "value": "Bearer {YOUR_API_TOKEN}",
+                        "required": true,
+                        "description": "Bearer token issued by the authentication endpoints."
+                    }
+                ],
+                "x-controller": "App\\Http\\Controllers\\UserController@show",
+                "x-middleware": [
+                    "api",
+                    "auth:sanctum"
+                ],
+                "x-route-name": "users.show"
+            },
+            "put": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Update user",
+                "operationId": "putApiUsersUser",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The id of the user to operate on.",
+                        "schema": {
+                            "type": "integer",
+                            "examples": [
+                                1
+                            ]
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "surname": {
+                                        "type": "string",
+                                        "description": "Must be at most 255 characters.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "surname"
+                                        ]
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "description": "Must be at most 255 characters.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "John Doe"
+                                        ]
+                                    },
+                                    "patronymic": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "May be `null`. Must be at most 255 characters.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "patronymic"
+                                        ]
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "description": "Must be a valid email address. Must be at most 255 characters. Must be unique in `users`.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "john@example.com"
+                                        ]
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "description": "Must be one of: `admin`, `manager` or `user`.",
+                                        "enum": [
+                                            "admin",
+                                            "manager",
+                                            "user"
+                                        ],
+                                        "examples": [
+                                            "admin"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "surname",
+                                    "name",
+                                    "email",
+                                    "role"
+                                ]
+                            },
+                            "example": {
+                                "surname": "surname",
+                                "name": "John Doe",
+                                "patronymic": "patronymic",
+                                "email": "john@example.com",
+                                "role": "admin"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "surname": "surname",
+                                        "name": "John Doe",
+                                        "patronymic": "patronymic",
+                                        "email": "john@example.com",
+                                        "role": "admin",
+                                        "created_at": "2026-01-15T09:30:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The request is missing a valid access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "Unauthenticated."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Unauthenticated."
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No resource matches the given identifier.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "No query results for model."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "No query results for model."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The payload failed validation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "The surname field is required. (and 1 more error)"
+                                            ]
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "properties": {
+                                                "surname": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "examples": [
+                                                            "The surname field is required."
+                                                        ]
+                                                    }
+                                                },
+                                                "name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "examples": [
+                                                            "The name field is required."
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "The surname field is required. (and 1 more error)",
+                                    "errors": {
+                                        "surname": [
+                                            "The surname field is required."
+                                        ],
+                                        "name": [
+                                            "The name field is required."
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-headers": [
+                    {
+                        "name": "Accept",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Content-Type",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Authorization",
+                        "value": "Bearer {YOUR_API_TOKEN}",
+                        "required": true,
+                        "description": "Bearer token issued by the authentication endpoints."
+                    }
+                ],
+                "x-controller": "App\\Http\\Controllers\\UserController@update",
+                "x-middleware": [
+                    "api",
+                    "auth:sanctum"
+                ],
+                "x-route-name": "users.update"
+            },
+            "patch": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Update user",
+                "operationId": "patchApiUsersUser",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The id of the user to operate on.",
+                        "schema": {
+                            "type": "integer",
+                            "examples": [
+                                1
+                            ]
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "surname": {
+                                        "type": "string",
+                                        "description": "Must be at most 255 characters.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "surname"
+                                        ]
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "description": "Must be at most 255 characters.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "John Doe"
+                                        ]
+                                    },
+                                    "patronymic": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "May be `null`. Must be at most 255 characters.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "patronymic"
+                                        ]
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "description": "Must be a valid email address. Must be at most 255 characters. Must be unique in `users`.",
+                                        "maxLength": 255,
+                                        "examples": [
+                                            "john@example.com"
+                                        ]
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "description": "Must be one of: `admin`, `manager` or `user`.",
+                                        "enum": [
+                                            "admin",
+                                            "manager",
+                                            "user"
+                                        ],
+                                        "examples": [
+                                            "admin"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "surname",
+                                    "name",
+                                    "email",
+                                    "role"
+                                ]
+                            },
+                            "example": {
+                                "surname": "surname",
+                                "name": "John Doe",
+                                "patronymic": "patronymic",
+                                "email": "john@example.com",
+                                "role": "admin"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "surname": "surname",
+                                        "name": "John Doe",
+                                        "patronymic": "patronymic",
+                                        "email": "john@example.com",
+                                        "role": "admin",
+                                        "created_at": "2026-01-15T09:30:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The request is missing a valid access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "Unauthenticated."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Unauthenticated."
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No resource matches the given identifier.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "No query results for model."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "No query results for model."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The payload failed validation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "The surname field is required. (and 1 more error)"
+                                            ]
+                                        },
+                                        "errors": {
+                                            "type": "object",
+                                            "properties": {
+                                                "surname": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "examples": [
+                                                            "The surname field is required."
+                                                        ]
+                                                    }
+                                                },
+                                                "name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "examples": [
+                                                            "The name field is required."
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "The surname field is required. (and 1 more error)",
+                                    "errors": {
+                                        "surname": [
+                                            "The surname field is required."
+                                        ],
+                                        "name": [
+                                            "The name field is required."
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-headers": [
+                    {
+                        "name": "Accept",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Content-Type",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Authorization",
+                        "value": "Bearer {YOUR_API_TOKEN}",
+                        "required": true,
+                        "description": "Bearer token issued by the authentication endpoints."
+                    }
+                ],
+                "x-controller": "App\\Http\\Controllers\\UserController@update",
+                "x-middleware": [
+                    "api",
+                    "auth:sanctum"
+                ],
+                "x-route-name": "users.update"
+            },
+            "delete": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Delete user",
+                "operationId": "deleteApiUsersUser",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The id of the user to operate on.",
+                        "schema": {
+                            "type": "integer",
+                            "examples": [
+                                1
+                            ]
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "The resource was deleted."
+                    },
+                    "401": {
+                        "description": "The request is missing a valid access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "Unauthenticated."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "Unauthenticated."
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No resource matches the given identifier.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "No query results for model."
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "message": "No query results for model."
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "x-headers": [
+                    {
+                        "name": "Accept",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Content-Type",
+                        "value": "application/json",
+                        "required": true,
+                        "description": ""
+                    },
+                    {
+                        "name": "Authorization",
+                        "value": "Bearer {YOUR_API_TOKEN}",
+                        "required": true,
+                        "description": "Bearer token issued by the authentication endpoints."
+                    }
+                ],
+                "x-controller": "App\\Http\\Controllers\\UserController@destroy",
+                "x-middleware": [
+                    "api",
+                    "auth:sanctum"
+                ],
+                "x-route-name": "users.destroy"
             }
         }
     },
@@ -1102,6 +2523,55 @@
                 "required": [
                     "message"
                 ]
+            },
+            "UserResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "examples": [
+                            1
+                        ]
+                    },
+                    "surname": {
+                        "type": "string",
+                        "examples": [
+                            "surname"
+                        ]
+                    },
+                    "name": {
+                        "type": "string",
+                        "examples": [
+                            "John Doe"
+                        ]
+                    },
+                    "patronymic": {
+                        "type": "string",
+                        "examples": [
+                            "patronymic"
+                        ]
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "examples": [
+                            "john@example.com"
+                        ]
+                    },
+                    "role": {
+                        "type": "string",
+                        "examples": [
+                            "admin"
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "examples": [
+                            "2026-01-15T09:30:00.000000Z"
+                        ]
+                    }
+                }
             },
             "ValidationErrorResponse": {
                 "type": "object",
